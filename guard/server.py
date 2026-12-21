@@ -61,7 +61,7 @@ def create_server(engine, port, root=None, *, origins=()):
 
         def active_engine(self):
             token = self.headers.get("X-Library", "")
-            if token and not re.fullmatch("[0-9a-f]{32}", token):
+            if token and token != "default" and not re.fullmatch("[0-9a-f]{32}", token):
                 self.reply({"error": "知识库编号格式无效。"}, 400)
                 return None
             try:
@@ -104,8 +104,12 @@ def create_server(engine, port, root=None, *, origins=()):
                 if not isinstance(data, dict):
                     raise ValueError
                 if self.path in ("/build", "/publish"):
+                    parent = self.headers.get("X-Library", "")
+                    if self.path == "/build" and parent and self.active_engine() is None:
+                        return
                     try:
-                        output = libraries.preview(data) if self.path == "/build" else libraries.publish(data)
+                        action = libraries.preview if self.path == "/build" else libraries.publish
+                        output = action(data, parent)
                     except ModelError as exc:
                         return self.reply({"error": str(exc)}, 502)
                     except ValueError as exc:

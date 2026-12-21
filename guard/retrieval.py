@@ -89,6 +89,9 @@ def retrieve(kb: Knowledge, question: str, focus: str = "", *, hops=4, limit=8) 
 
     chosen = list(required)
     chosen.extend(kb.items[key].chunk_id for key in required if kb.items[key].chunk_id)
+    # 先保证路径上各边的主要依据有机会入选，再补充增量导入的其他出处。
+    for key in required:
+        chosen.extend(kb.support_ids[key][1:])
     ranked = kb.index.rank(question)
     priority = {key: i for i, key in enumerate(ranked)}
     associated = [*nodes]

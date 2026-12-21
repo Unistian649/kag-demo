@@ -219,5 +219,212 @@
     "claims": [],
     "focus": "",
     "mode": "online"
+  },
+  "incremental": {
+    "request": {
+      "files": [
+        {
+          "name": "增量示例.md",
+          "content": "IyDlop7ooaXor77nqIvlronmjpIKCuefqemYteaYr+WQkemHj+e7hOeahOWFiOS/ruivvuOAggrkuozmrKHlnovmmK/mnIDkvJjljJbnmoTlhYjkv67or77jgIIK5pyA5LyY5YyW5piv566X5rOV5a6e6aqM55qE5YWI5L+u6K++44CCCg=="
+        }
+      ],
+      "online": false
+    },
+    "preview": {
+      "draft": "cccccccccccccccccccccccccccccccc",
+      "blocks": 1,
+      "method": "rules",
+      "warnings": [],
+      "rejected": 0,
+      "edges": [
+        {
+          "head": "矩阵",
+          "relation": "先修",
+          "tail": "向量组",
+          "source": "增量示例.md · 第 1 段",
+          "supports": [
+            {
+              "id": "D0001",
+              "quote": "矩阵是向量组的先修课。",
+              "source": "增量示例.md · 第 1 段"
+            }
+          ],
+          "action": "extend",
+          "existing_id": "G8"
+        },
+        {
+          "head": "二次型",
+          "relation": "先修",
+          "tail": "最优化",
+          "source": "增量示例.md · 第 1 段",
+          "supports": [
+            {
+              "id": "D0001",
+              "quote": "二次型是最优化的先修课。",
+              "source": "增量示例.md · 第 1 段"
+            }
+          ],
+          "action": "add"
+        },
+        {
+          "head": "最优化",
+          "relation": "先修",
+          "tail": "算法实验",
+          "source": "增量示例.md · 第 1 段",
+          "supports": [
+            {
+              "id": "D0001",
+              "quote": "最优化是算法实验的先修课。",
+              "source": "增量示例.md · 第 1 段"
+            }
+          ],
+          "action": "add"
+        }
+      ],
+      "delta": {
+        "added_nodes": 2,
+        "added_edges": 2,
+        "updated_edges": 1,
+        "added_chunks": 1,
+        "added_supports": 3,
+        "skipped_blocks": 0,
+        "duplicate_supports": 0
+      },
+      "base_library": "default"
+    },
+    "publishRequest": {
+      "draft": "cccccccccccccccccccccccccccccccc",
+      "selected": [
+        0,
+        1,
+        2
+      ]
+    },
+    "published": {
+      "library": "dddddddddddddddddddddddddddddddd",
+      "nodes": 15,
+      "edges": 18,
+      "base_library": "default",
+      "delta": {
+        "added_nodes": 2,
+        "added_edges": 2,
+        "updated_edges": 1,
+        "added_chunks": 1,
+        "added_supports": 3,
+        "skipped_blocks": 0,
+        "duplicate_supports": 0
+      }
+    },
+    "repeatPreview": {
+      "draft": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "blocks": 1,
+      "method": "rules",
+      "warnings": [],
+      "rejected": 0,
+      "edges": [],
+      "delta": {
+        "added_nodes": 0,
+        "added_edges": 0,
+        "updated_edges": 0,
+        "added_chunks": 0,
+        "added_supports": 0,
+        "skipped_blocks": 1,
+        "duplicate_supports": 0
+      },
+      "base_library": "dddddddddddddddddddddddddddddddd"
+    },
+    "queryResponse": {
+      "question": "特征值与算法实验有什么关系？",
+      "nodes": [
+        "特征值",
+        "算法实验"
+      ],
+      "intent": "path",
+      "required": [
+        "G12",
+        "G17",
+        "G18"
+      ],
+      "evidence": [
+        {
+          "id": "G12",
+          "text": "特征值 --先修--> 二次型",
+          "source": "雏雁示例课程安排（自拟，仅供演示）",
+          "nodes": [
+            "特征值",
+            "二次型"
+          ],
+          "relation": "先修",
+          "quote": "",
+          "chunk_id": ""
+        },
+        {
+          "id": "G17",
+          "text": "二次型 --先修--> 最优化",
+          "source": "增量示例.md · 第 1 段",
+          "nodes": [
+            "二次型",
+            "最优化"
+          ],
+          "relation": "先修",
+          "quote": "二次型是最优化的先修课。",
+          "chunk_id": "D0001"
+        },
+        {
+          "id": "G18",
+          "text": "最优化 --先修--> 算法实验",
+          "source": "增量示例.md · 第 1 段",
+          "nodes": [
+            "最优化",
+            "算法实验"
+          ],
+          "relation": "先修",
+          "quote": "最优化是算法实验的先修课。",
+          "chunk_id": "D0001"
+        },
+        {
+          "id": "D0001",
+          "text": "矩阵是向量组的先修课。\n二次型是最优化的先修课。\n最优化是算法实验的先修课。",
+          "source": "增量示例.md · 第 1 段",
+          "nodes": [
+            "矩阵",
+            "向量组",
+            "二次型",
+            "最优化",
+            "算法实验"
+          ],
+          "relation": "",
+          "quote": "",
+          "chunk_id": ""
+        },
+        {
+          "id": "T5",
+          "text": "对于方阵 A，若存在非零向量 x，使 Ax = λx 成立，则 λ 称为 A 的特征值，x 称为对应的特征向量。特征值可由特征方程 det(λI − A) = 0 求得。",
+          "source": "雏雁线性代数笔记（自编示例，非教材引文）",
+          "nodes": [
+            "特征值"
+          ],
+          "relation": "",
+          "quote": "",
+          "chunk_id": ""
+        },
+        {
+          "id": "T7",
+          "text": "二次型是各项总次数均为二的齐次多项式。实二次型可以写成 xᵀAx，其中 A 为实对称矩阵。",
+          "source": "雏雁线性代数笔记（自编示例，非教材引文）",
+          "nodes": [
+            "二次型"
+          ],
+          "relation": "",
+          "quote": "",
+          "chunk_id": ""
+        }
+      ],
+      "status": "evidence_only",
+      "answer": "离线检索结果，仅展示相关证据，尚未生成或核验答案。",
+      "claims": [],
+      "focus": "",
+      "mode": "offline"
+    }
   }
 }

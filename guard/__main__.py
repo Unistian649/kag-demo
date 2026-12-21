@@ -34,6 +34,7 @@ def build_cli(argv):
 
     parser = argparse.ArgumentParser(prog="python -m guard build", description="从 TXT、Markdown 或文字版 PDF 建图")
     parser.add_argument("files", nargs="+", type=Path)
+    parser.add_argument("--base", type=Path, help="基于已有知识库做增量抽取，原库保持不变")
     parser.add_argument("--out", type=Path, help="新的知识库目录，省略时只预览")
     parser.add_argument("--online", action="store_true", help="把文档段落发给模型抽取和核验，默认仅本地规则")
     parser.add_argument("--max-blocks", type=int, default=24, help="在线抽取的最大段数，每段至多两次请求")
@@ -43,11 +44,19 @@ def build_cli(argv):
             raise ValueError("输出目录已存在，请使用新目录。")
         def report(i, count):
             print(f"处理第 {i}/{count} 段", file=sys.stderr, flush=True)
-        draft = build(local_files(args.files), connect() if args.online else None,
+        base = Knowledge.load(args.base) if args.base else None
+        draft = build(local_files(args.files), connect() if args.online else None, base=base,
                       max_blocks=args.max_blocks, progress=report if args.online else None)
         if args.out:
-            kb = draft.publish(args.out)
-            print(f"已生成 {args.out.resolve()}，{len(kb.nodes)} 个实体，{len(draft.edges)} 条关系。")
+            if args.base:
+                delta = draft.summary()
+                print(f"跳过 {draft.skipped} 个未变化的段落，新增 {delta['added_nodes']} 个实体、"
+                      f"{delta['added_edges']} 条关系，补充 {delta['updated_edges']} 条旧关系的依据。")
+            if draft.unchanged:
+                print("没有新增关系或出处，继续使用原库，未创建新目录。")
+            else:
+                kb = draft.publish(args.out, parent=args.base.name if args.base else None)
+                print(f"已生成 {args.out.resolve()}，{len(kb.nodes)} 个实体，{len(kb.schema['data'])} 条关系。")
             print(f"已过滤 {draft.rejected} 条模型候选。")
             for warning in draft.warnings:
                 print(warning)

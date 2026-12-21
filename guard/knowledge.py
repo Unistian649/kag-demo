@@ -4,6 +4,7 @@ import math
 import re
 import unicodedata
 from collections import Counter, defaultdict, deque
+from copy import deepcopy
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
@@ -11,6 +12,10 @@ from pathlib import Path
 
 def normalize(value: str) -> str:
     return unicodedata.normalize("NFKC", value).casefold().strip()
+
+
+def name_key(value: str) -> str:
+    return re.sub(r"\s+", " ", normalize(value))
 
 
 def tokens(value: str) -> list[str]:
@@ -83,6 +88,10 @@ class Knowledge:
     def __init__(self, schema, chunks):
         if not isinstance(schema, dict) or not isinstance(chunks, list):
             raise ValueError("schema 应为对象，chunks 应为数组")
+        processed = schema.get("processed_blocks", [])
+        if not isinstance(processed, list) or not all(
+                isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) for value in processed):
+            raise ValueError("processed_blocks 中的段落指纹格式无效")
         relations = set(strings(schema.get("relation_types"), "relation_types"))
         rows = schema.get("data")
         if not isinstance(rows, list) or not rows:
@@ -93,6 +102,7 @@ class Knowledge:
         self.by_node = defaultdict(list)
         self.nodes = set()
         self.relations = relations
+        self.support_ids = {}
         prerequisites = TopologicalSorter()
         seen = set()
         for i, row in enumerate(rows, 1):
@@ -131,18 +141,6 @@ class Knowledge:
             for n in nodes:
                 self.by_node[n].append(key)
 
-        for i, row in enumerate(rows, 1):
-            edge = self.items[f"G{i}"]
-            for ref in row.get("supports", []):
-                doc = self.items.get(field(ref, "id"))
-                quote = field(ref, "quote", 500)
-                flat = re.sub(r"\s+", " ", normalize(quote))
-                if (not doc or doc.relation or quote not in doc.text
-                        or not set(edge.nodes) <= set(doc.nodes)
-                        or any(re.sub(r"\s+", " ", normalize(n)) not in flat for n in edge.nodes)
-                        or (doc.id == edge.chunk_id and doc.source != edge.source)):
-                    raise ValueError(f"G{i} 的出处、原句或实体与正文不一致")
-
         aliases = schema.get("aliases", {})
         if not isinstance(aliases, dict) or not set(aliases) <= self.nodes:
             raise ValueError("aliases 需要以已存在的节点名为键")
@@ -156,12 +154,34 @@ class Knowledge:
                 names.extend(strings(aliases[n], "aliases"))
             for name in names:
                 if normalize(name):
-                    self.names[normalize(name)].add(n)
+                    self.names[name_key(name)].add(n)
+        # 已声明的唯一别名也可出现在原句中。两个实体共用的别名不能证明其中任何一个。
+        spellings = {n: {name_key(n)} for n in self.nodes}
+        for name, options in self.names.items():
+            if len(options) == 1:
+                spellings[next(iter(options))].add(name)
+        for i, row in enumerate(rows, 1):
+            edge = self.items[f"G{i}"]
+            ids = {}
+            for ref in row.get("supports", []):
+                doc = self.items.get(field(ref, "id"))
+                quote = field(ref, "quote", 500)
+                flat = name_key(quote)
+                if (not doc or doc.relation or quote not in doc.text
+                        or not set(edge.nodes) <= set(doc.nodes)
+                        or any(not any(alias in flat for alias in spellings[n]) for n in edge.nodes)
+                        or (doc.id == edge.chunk_id and doc.source != edge.source)):
+                    raise ValueError(f"G{i} 的出处、原句或实体与正文不一致")
+                ids[doc.id] = None
+            self.support_ids[edge.id] = tuple(ids)
+        # 保存原始字段（包括旧版自定义属性），合并时只修改副本。
+        self.schema = deepcopy(schema)
+        self.chunks = deepcopy(chunks)
         self.index = TextIndex(self.items.values())
 
     def locate(self, query: str) -> list[str]:
         """最长匹配优先。同一别名若对应两个节点，要求用户消歧。"""
-        text = normalize(query)
+        text = name_key(query)
         spans = []
         for name in self.names:
             pattern = re.escape(name)

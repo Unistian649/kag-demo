@@ -1,14 +1,14 @@
 """建图事务。候选边、原句、分段绑定在一起，只有完整通过索引校验才发布。"""
 import json
-import re
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .documents import Block, read_documents
-from .extract import Fact, model_facts, rules
-from .knowledge import Knowledge, normalize
+from .extract import model_facts, rules
+from .incremental import Difference, pending_blocks
+from .knowledge import Knowledge
 from .model import InvalidOutput, Model
 
 
@@ -19,17 +19,36 @@ class Draft:
     warnings: list[str]
     method: str
     rejected: int
+    diff: Difference
+    fingerprints: dict[str, str]
+    skipped: int
+
+    @property
+    def unchanged(self):
+        return self.diff.base is not None and not self.edges
+
+    def summary(self, selected=None):
+        rows = self.edges if selected is None else [self.edges[i] for i in selected]
+        return self.diff.summary(rows, self.skipped)
 
     def preview(self):
         sources = {b.id: b.source for b in self.blocks}
-        return {
-            "blocks": len(self.blocks),
+        result = {
+            "blocks": len(self.blocks) + self.skipped,
             "method": self.method,
             "warnings": self.warnings,
             "rejected": self.rejected,
             "edges": [{**e, "supports": [{**s, "source": sources[s["id"]]} for s in e["supports"]]}
                       for e in self.edges],
         }
+        if self.diff.base is not None:
+            result["delta"] = self.summary()
+            for edge in result["edges"]:
+                index = self.diff.index(edge)
+                edge["action"] = "extend" if index else "add"
+                if index:
+                    edge["existing_id"] = f"G{index}"
+        return result
 
     def materialize(self, selected=None):
         if selected is None:
@@ -56,11 +75,13 @@ class Draft:
             text = "\n".join(sentences)
             chunks.append({"id": block.id, "source": block.source, "text": text,
                            "nodes": list(links[block.id])})
-        schema = {"relation_types": sorted({e["relation"] for e in rows}), "data": rows}
-        kb = Knowledge(schema, chunks)
-        return kb, schema, chunks
+        # 部分勾选的段落下次仍可补录，不能把未入库的候选视为已完成。
+        chosen = set(selected)
+        partial = {ref["id"] for i, e in enumerate(self.edges) if i not in chosen for ref in e["supports"]}
+        processed = {v for key, v in self.fingerprints.items() if key not in partial}
+        return self.diff.merge(rows, chunks, processed)
 
-    def publish(self, target: Path, selected=None):
+    def publish(self, target: Path, selected=None, *, parent=None):
         if target.exists():
             raise ValueError("输出目录已存在，请换一个新目录以保留旧库。")
         kb, schema, chunks = self.materialize(selected)
@@ -70,9 +91,10 @@ class Draft:
             folder = Path(tmp) / "ready"
             folder.mkdir()
             for name, data in (("schema", schema), ("chunks", chunks), ("report", {
-                "method": self.method, "blocks": len(self.blocks), "linked_blocks": len(chunks),
+                "method": self.method, "blocks": len(self.blocks) + self.skipped, "linked_blocks": len(chunks),
                 "nodes": len(kb.nodes), "edges": len(schema["data"]), "candidates": len(self.edges),
                 "rejected": self.rejected, "warnings": self.warnings,
+                "delta": self.summary(selected), "base_library": parent,
             })):
                 (folder / f"{name}.json").write_text(
                     json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -81,27 +103,19 @@ class Draft:
         return kb
 
 
-def build(files, model: Model | None = None, *, max_blocks=24, progress=None) -> Draft:
+def build(files, model: Model | None = None, *, base: Knowledge | None = None,
+          max_blocks=24, progress=None) -> Draft:
     blocks, warnings = read_documents(files)
-    if model and len(blocks) > max_blocks:
+    method = "model" if model is not None else "rules"
+    extractor = f"model:{getattr(model, 'name', type(model).__name__)}" if model is not None else method
+    total = len(blocks)
+    blocks, fingerprints = pending_blocks(blocks, base, extractor)
+    skipped = total - len(blocks)
+    if model is not None and len(blocks) > max_blocks:
         raise ValueError(f"共有 {len(blocks)} 段，超过在线预算 {max_blocks} 段，未调用模型。请拆分文档或调整 --max-blocks。")
-    edges, names = {}, {}
+    diff = Difference(base, has_pending=bool(blocks))
+    edges = {}
     rejected = 0
-
-    def canonical(name):
-        # 不对相似拼写做模糊合并，避免把相近的概念误认为同一实体。
-        return names.setdefault(re.sub(r"\s+", " ", normalize(name)), name)
-
-    def record(fact: Fact, block: Block):
-        a, b = canonical(fact.head), canonical(fact.tail)
-        if a == b:
-            return
-        key = (a, fact.relation, b)
-        edge = edges.setdefault(key, {"head": a, "relation": fact.relation, "tail": b,
-                                      "source": block.source, "supports": []})
-        support = {"id": block.id, "quote": fact.quote}
-        if support not in edge["supports"]:
-            edge["supports"].append(support)
 
     for i, block in enumerate(blocks, 1):
         if progress:
@@ -115,10 +129,11 @@ def build(files, model: Model | None = None, *, max_blocks=24, progress=None) ->
         else:
             facts = rules(block.text)
         for fact in facts:
-            record(fact, block)
+            diff.candidate(fact, block, edges)
         if len(edges) > 3000:
             raise ValueError("候选关系超过 3000 条，请拆分文档。")
     linked = {s["id"] for e in edges.values() for s in e["supports"]}
     if len(linked) < len(blocks):
-        warnings.append(f"{len(blocks)-len(linked)} 段没有通过筛选的关系，不会写入问答库。")
-    return Draft(blocks, list(edges.values()), warnings, "model" if model else "rules", rejected)
+        warnings.append(f"{len(blocks)-len(linked)} 段没有新的可用关系或出处。")
+    diff.supports.clear()
+    return Draft(blocks, list(edges.values()), warnings, method, rejected, diff, fingerprints, skipped)

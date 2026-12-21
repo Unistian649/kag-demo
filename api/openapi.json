@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "雏雁 KAG 本地接口",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "开发调试用。例子中的 draft 和 library 是占位符，联调请使用服务实际返回的值。"
   },
   "servers": [
@@ -49,7 +49,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
+              "pattern": "^(default|[0-9a-f]{32})$"
             },
             "description": "省略时查询默认库"
           }
@@ -172,7 +172,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
+              "pattern": "^(default|[0-9a-f]{32})$"
             },
             "description": "省略时查询默认库"
           }
@@ -258,7 +258,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "X-Library",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(default|[0-9a-f]{32})$"
+            },
+            "description": "省略时创建独立库。指定 default 或旧库编号时做增量预览。"
+          }
+        ]
       }
     },
     "/publish": {
@@ -308,7 +320,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "X-Library",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(default|[0-9a-f]{32})$"
+            },
+            "description": "可省略。若指定，必须与预览请求所用的库相同。"
+          }
+        ]
       }
     }
   },
@@ -569,6 +593,17 @@
                 "source"
               ]
             }
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "extend"
+            ]
+          },
+          "existing_id": {
+            "type": "string",
+            "description": "补充出处时的原始关系编号"
           }
         },
         "required": [
@@ -612,6 +647,13 @@
             "items": {
               "$ref": "#/components/schemas/Edge"
             }
+          },
+          "base_library": {
+            "type": "string",
+            "pattern": "^(default|[0-9a-f]{32})$"
+          },
+          "delta": {
+            "$ref": "#/components/schemas/Delta"
           }
         },
         "required": [
@@ -636,9 +678,9 @@
               "type": "integer",
               "minimum": 0
             },
-            "minItems": 1,
+            "minItems": 0,
             "uniqueItems": true,
-            "description": "原始 edges 数组的零基索引"
+            "description": "原始 edges 数组的零基索引，仅在增量预览无候选时允许空数组。"
           }
         },
         "required": [
@@ -651,7 +693,7 @@
         "properties": {
           "library": {
             "type": "string",
-            "pattern": "^[0-9a-f]{32}$"
+            "pattern": "^(default|[0-9a-f]{32})$"
           },
           "nodes": {
             "type": "integer",
@@ -660,12 +702,61 @@
           "edges": {
             "type": "integer",
             "minimum": 0
+          },
+          "base_library": {
+            "type": "string",
+            "pattern": "^(default|[0-9a-f]{32})$"
+          },
+          "delta": {
+            "$ref": "#/components/schemas/Delta"
           }
         },
         "required": [
           "library",
           "nodes",
           "edges"
+        ]
+      },
+      "Delta": {
+        "type": "object",
+        "properties": {
+          "added_nodes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "added_edges": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updated_edges": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "added_chunks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "added_supports": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped_blocks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duplicate_supports": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "added_nodes",
+          "added_edges",
+          "updated_edges",
+          "added_chunks",
+          "added_supports",
+          "skipped_blocks",
+          "duplicate_supports"
         ]
       }
     }

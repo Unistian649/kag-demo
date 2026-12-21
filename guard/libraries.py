@@ -38,7 +38,7 @@ class Libraries:
         self.engine = lru_cache(maxsize=4)(self._load)
 
     def _load(self, token):
-        if not token:
+        if not token or token == "default":
             return self.initial
         if not re.fullmatch("[0-9a-f]{32}", token):
             raise ValueError("知识库编号无效。")
@@ -47,32 +47,45 @@ class Libraries:
             raise ValueError("知识库不存在。")
         return Engine(Knowledge.load(path), self.initial.model)
 
-    def preview(self, data):
+    def preview(self, data, parent=""):
         online = data.get("online", False)
         if type(online) is not bool or (online and not self.initial.model):
             raise ValueError("请先使用 --online 配置模型。")
         if not self.busy.acquire(blocking=False):
             raise ValueError("另一个建图任务正在运行，请稍后再试。")
         try:
-            draft = build(decode_files(data.get("files")), self.initial.model if online else None)
+            base = self.engine(parent).kb if parent else None
+            draft = build(decode_files(data.get("files")), self.initial.model if online else None,
+                          base=base)
         finally:
             self.busy.release()
         token = secrets.token_hex(16)
         with self.lock:
-            self.drafts[token] = monotonic(), draft
+            self.drafts[token] = monotonic(), draft, parent
             while len(self.drafts) > 4:
                 self.drafts.popitem(last=False)
-        return {"draft": token, **draft.preview()}
+        response = {"draft": token, **draft.preview()}
+        if parent:
+            response["base_library"] = parent
+        return response
 
-    def publish(self, data):
+    def publish(self, data, requested_parent=""):
         token, selected = data.get("draft"), data.get("selected")
         if not isinstance(token, str) or not isinstance(selected, list):
             raise ValueError("请先预览并勾选候选关系。")
         with self.lock:
             if token not in self.drafts or monotonic() - self.drafts[token][0] > 1800:
                 raise ValueError("预览已失效，请重新抽取。")
-            _, draft = self.drafts[token]
-            library = secrets.token_hex(16)
-            kb = draft.publish(self.root / library, selected)
+            _, draft, parent = self.drafts[token]
+            if requested_parent and requested_parent != parent:
+                raise ValueError("知识库与预览时不一致，请重新预览。")
+            if draft.unchanged and not selected:
+                library, kb = parent, draft.diff.base
+            else:
+                library = secrets.token_hex(16)
+                kb = draft.publish(self.root / library, selected, parent=parent or None)
             del self.drafts[token]
-        return {"library": library, "nodes": len(kb.nodes), "edges": len(selected)}
+        response = {"library": library, "nodes": len(kb.nodes), "edges": len(kb.schema["data"])}
+        if parent:
+            response.update(base_library=parent, delta=draft.summary(selected))
+        return response
