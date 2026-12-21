@@ -1,0 +1,673 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "雏雁 KAG 本地接口",
+    "version": "1.0.0",
+    "description": "开发调试用。例子中的 draft 和 library 是占位符，联调请使用服务实际返回的值。"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8765"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "检查当前知识库",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "online": false,
+                  "nodes": 13,
+                  "evidence": 29
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "参数或服务异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Library",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "description": "省略时查询默认库"
+          }
+        ]
+      }
+    },
+    "/chat": {
+      "post": {
+        "operationId": "chat",
+        "summary": "发送问题",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResult"
+                },
+                "example": {
+                  "question": "矩阵是什么？",
+                  "nodes": [
+                    "矩阵"
+                  ],
+                  "intent": "content",
+                  "required": [],
+                  "evidence": [
+                    {
+                      "id": "T3",
+                      "text": "矩阵是由数或其他元素按行和列排列成的矩形数组。交换矩阵的行和列得到转置矩阵。矩阵相乘时，左矩阵的列数必须与右矩阵的行数相等。",
+                      "source": "雏雁线性代数笔记（自编示例，非教材引文）",
+                      "nodes": [
+                        "矩阵"
+                      ],
+                      "relation": "",
+                      "quote": "",
+                      "chunk_id": ""
+                    }
+                  ],
+                  "status": "answered",
+                  "answer": "矩阵是由数或其他元素按行和列排列成的矩形数组。 [T3]",
+                  "claims": [
+                    {
+                      "text": "矩阵是由数或其他元素按行和列排列成的矩形数组。",
+                      "ids": [
+                        "T3"
+                      ]
+                    }
+                  ],
+                  "focus": "矩阵",
+                  "mode": "online"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "模型访问失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResult"
+                },
+                "example": {
+                  "question": "矩阵是什么？",
+                  "nodes": [
+                    "矩阵"
+                  ],
+                  "intent": "content",
+                  "required": [],
+                  "evidence": [
+                    {
+                      "id": "T3",
+                      "text": "矩阵是由数或其他元素按行和列排列成的矩形数组。交换矩阵的行和列得到转置矩阵。矩阵相乘时，左矩阵的列数必须与右矩阵的行数相等。",
+                      "source": "雏雁线性代数笔记（自编示例，非教材引文）",
+                      "nodes": [
+                        "矩阵"
+                      ],
+                      "relation": "",
+                      "quote": "",
+                      "chunk_id": ""
+                    }
+                  ],
+                  "status": "model_error",
+                  "answer": "模型连接失败，请检查地址、网络和超时设置。",
+                  "claims": [],
+                  "focus": "",
+                  "mode": "online"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "参数或服务异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              },
+              "example": {
+                "question": "矩阵是什么？",
+                "focus": ""
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Library",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "description": "省略时查询默认库"
+          }
+        ]
+      }
+    },
+    "/build": {
+      "post": {
+        "operationId": "build",
+        "summary": "预览文档关系",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preview"
+                },
+                "example": {
+                  "draft": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "blocks": 1,
+                  "method": "rules",
+                  "warnings": [],
+                  "rejected": 0,
+                  "edges": [
+                    {
+                      "head": "矩阵",
+                      "relation": "先修",
+                      "tail": "向量组",
+                      "source": "notes.txt · 第 1 段",
+                      "supports": [
+                        {
+                          "id": "D0001",
+                          "quote": "矩阵是向量组的先修课。",
+                          "source": "notes.txt · 第 1 段"
+                        }
+                      ]
+                    },
+                    {
+                      "head": "向量组",
+                      "relation": "先修",
+                      "tail": "特征值",
+                      "source": "notes.txt · 第 1 段",
+                      "supports": [
+                        {
+                          "id": "D0001",
+                          "quote": "向量组是特征值的先修课。",
+                          "source": "notes.txt · 第 1 段"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "参数或服务异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildRequest"
+              },
+              "example": {
+                "files": [
+                  {
+                    "name": "notes.txt",
+                    "content": "55+p6Zi15piv5ZCR6YeP57uE55qE5YWI5L+u6K++44CC5ZCR6YeP57uE5piv54m55b6B5YC855qE5YWI5L+u6K++44CC"
+                  }
+                ],
+                "online": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/publish": {
+      "post": {
+        "operationId": "publish",
+        "summary": "保存选中的关系",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Published"
+                },
+                "example": {
+                  "library": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "nodes": 3,
+                  "edges": 2
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "参数或服务异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRequest"
+              },
+              "example": {
+                "draft": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "online": {
+            "type": "boolean"
+          },
+          "nodes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "evidence": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "online",
+          "nodes",
+          "evidence"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ChatRequest": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "focus": {
+            "type": "string",
+            "default": "",
+            "description": "追问时回传上一轮 focus，切库后清空。"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "Evidence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "relation": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "chunk_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "source",
+          "nodes",
+          "relation",
+          "quote",
+          "chunk_id"
+        ]
+      },
+      "Claim": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "text",
+          "ids"
+        ]
+      },
+      "ChatResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "answered",
+              "evidence_only",
+              "rejected",
+              "insufficient",
+              "model_error"
+            ]
+          },
+          "question": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "content",
+              "path",
+              "prerequisites",
+              "membership",
+              "relation",
+              "text"
+            ]
+          },
+          "required": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "answer": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            }
+          },
+          "focus": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "offline",
+              "online"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "question",
+          "nodes",
+          "intent",
+          "required",
+          "answer",
+          "evidence",
+          "claims",
+          "focus",
+          "mode"
+        ]
+      },
+      "BuildRequest": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string",
+                  "format": "byte",
+                  "description": "文件原始字节的标准 Base64 编码，不含 data URL 前缀。"
+                }
+              },
+              "required": [
+                "name",
+                "content"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "online": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "files"
+        ]
+      },
+      "Edge": {
+        "type": "object",
+        "properties": {
+          "head": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "tail": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "supports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "quote",
+                "source"
+              ]
+            }
+          }
+        },
+        "required": [
+          "head",
+          "relation",
+          "tail",
+          "source",
+          "supports"
+        ]
+      },
+      "Preview": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "blocks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "rules",
+              "model"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rejected": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Edge"
+            }
+          }
+        },
+        "required": [
+          "draft",
+          "blocks",
+          "method",
+          "warnings",
+          "rejected",
+          "edges"
+        ]
+      },
+      "PublishRequest": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "selected": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "原始 edges 数组的零基索引"
+          }
+        },
+        "required": [
+          "draft",
+          "selected"
+        ]
+      },
+      "Published": {
+        "type": "object",
+        "properties": {
+          "library": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "nodes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "edges": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "library",
+          "nodes",
+          "edges"
+        ]
+      }
+    }
+  }
+}

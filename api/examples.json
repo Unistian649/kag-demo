@@ -1,0 +1,223 @@
+{
+  "health": {
+    "online": false,
+    "nodes": 13,
+    "evidence": 29
+  },
+  "chatRequest": {
+    "question": "矩阵是什么？",
+    "focus": ""
+  },
+  "answered": {
+    "question": "矩阵是什么？",
+    "nodes": [
+      "矩阵"
+    ],
+    "intent": "content",
+    "required": [],
+    "evidence": [
+      {
+        "id": "T3",
+        "text": "矩阵是由数或其他元素按行和列排列成的矩形数组。交换矩阵的行和列得到转置矩阵。矩阵相乘时，左矩阵的列数必须与右矩阵的行数相等。",
+        "source": "雏雁线性代数笔记（自编示例，非教材引文）",
+        "nodes": [
+          "矩阵"
+        ],
+        "relation": "",
+        "quote": "",
+        "chunk_id": ""
+      }
+    ],
+    "status": "answered",
+    "answer": "矩阵是由数或其他元素按行和列排列成的矩形数组。 [T3]",
+    "claims": [
+      {
+        "text": "矩阵是由数或其他元素按行和列排列成的矩形数组。",
+        "ids": [
+          "T3"
+        ]
+      }
+    ],
+    "focus": "矩阵",
+    "mode": "online"
+  },
+  "insufficient": {
+    "question": "概率论需要先学什么？",
+    "nodes": [],
+    "intent": "content",
+    "required": [],
+    "evidence": [],
+    "status": "insufficient",
+    "answer": "没有定位到要查询的实体，请补充名称。",
+    "claims": [],
+    "focus": "",
+    "mode": "offline"
+  },
+  "buildRequest": {
+    "files": [
+      {
+        "name": "notes.txt",
+        "content": "55+p6Zi15piv5ZCR6YeP57uE55qE5YWI5L+u6K++44CC5ZCR6YeP57uE5piv54m55b6B5YC855qE5YWI5L+u6K++44CC"
+      }
+    ],
+    "online": false
+  },
+  "preview": {
+    "draft": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "blocks": 1,
+    "method": "rules",
+    "warnings": [],
+    "rejected": 0,
+    "edges": [
+      {
+        "head": "矩阵",
+        "relation": "先修",
+        "tail": "向量组",
+        "source": "notes.txt · 第 1 段",
+        "supports": [
+          {
+            "id": "D0001",
+            "quote": "矩阵是向量组的先修课。",
+            "source": "notes.txt · 第 1 段"
+          }
+        ]
+      },
+      {
+        "head": "向量组",
+        "relation": "先修",
+        "tail": "特征值",
+        "source": "notes.txt · 第 1 段",
+        "supports": [
+          {
+            "id": "D0001",
+            "quote": "向量组是特征值的先修课。",
+            "source": "notes.txt · 第 1 段"
+          }
+        ]
+      }
+    ]
+  },
+  "publishRequest": {
+    "draft": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "selected": [
+      0,
+      1
+    ]
+  },
+  "published": {
+    "library": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "nodes": 3,
+    "edges": 2
+  },
+  "newLibraryQuery": {
+    "question": "矩阵和特征值之间有什么关系？"
+  },
+  "evidence_only": {
+    "question": "矩阵和特征值之间有什么关系？",
+    "nodes": [
+      "矩阵",
+      "特征值"
+    ],
+    "intent": "path",
+    "required": [
+      "G1",
+      "G2"
+    ],
+    "evidence": [
+      {
+        "id": "G1",
+        "text": "矩阵 --先修--> 向量组",
+        "source": "notes.txt · 第 1 段",
+        "nodes": [
+          "矩阵",
+          "向量组"
+        ],
+        "relation": "先修",
+        "quote": "矩阵是向量组的先修课。",
+        "chunk_id": "D0001"
+      },
+      {
+        "id": "G2",
+        "text": "向量组 --先修--> 特征值",
+        "source": "notes.txt · 第 1 段",
+        "nodes": [
+          "向量组",
+          "特征值"
+        ],
+        "relation": "先修",
+        "quote": "向量组是特征值的先修课。",
+        "chunk_id": "D0001"
+      },
+      {
+        "id": "D0001",
+        "text": "矩阵是向量组的先修课。\n向量组是特征值的先修课。",
+        "source": "notes.txt · 第 1 段",
+        "nodes": [
+          "矩阵",
+          "向量组",
+          "特征值"
+        ],
+        "relation": "",
+        "quote": "",
+        "chunk_id": ""
+      }
+    ],
+    "status": "evidence_only",
+    "answer": "离线检索结果，仅展示相关证据，尚未生成或核验答案。",
+    "claims": [],
+    "focus": "",
+    "mode": "offline"
+  },
+  "rejected": {
+    "question": "矩阵是什么？",
+    "nodes": [
+      "矩阵"
+    ],
+    "intent": "content",
+    "required": [],
+    "evidence": [
+      {
+        "id": "T3",
+        "text": "矩阵是由数或其他元素按行和列排列成的矩形数组。交换矩阵的行和列得到转置矩阵。矩阵相乘时，左矩阵的列数必须与右矩阵的行数相等。",
+        "source": "雏雁线性代数笔记（自编示例，非教材引文）",
+        "nodes": [
+          "矩阵"
+        ],
+        "relation": "",
+        "quote": "",
+        "chunk_id": ""
+      }
+    ],
+    "status": "rejected",
+    "answer": "模型返回格式或引用不符合要求，已拦截。",
+    "claims": [],
+    "focus": "",
+    "mode": "online"
+  },
+  "model_error": {
+    "question": "矩阵是什么？",
+    "nodes": [
+      "矩阵"
+    ],
+    "intent": "content",
+    "required": [],
+    "evidence": [
+      {
+        "id": "T3",
+        "text": "矩阵是由数或其他元素按行和列排列成的矩形数组。交换矩阵的行和列得到转置矩阵。矩阵相乘时，左矩阵的列数必须与右矩阵的行数相等。",
+        "source": "雏雁线性代数笔记（自编示例，非教材引文）",
+        "nodes": [
+          "矩阵"
+        ],
+        "relation": "",
+        "quote": "",
+        "chunk_id": ""
+      }
+    ],
+    "status": "model_error",
+    "answer": "模型连接失败，请检查地址、网络和超时设置。",
+    "claims": [],
+    "focus": "",
+    "mode": "online"
+  }
+}

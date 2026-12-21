@@ -1,0 +1,127 @@
+{
+  "relation_types": [
+    "包含",
+    "先修",
+    "用于",
+    "提供输入"
+  ],
+  "aliases": {
+    "特征值": [
+      "特征根",
+      "特征向量"
+    ],
+    "检索增强生成": [
+      "RAG"
+    ],
+    "知识图谱": [
+      "KG"
+    ],
+    "大语言模型": [
+      "LLM"
+    ],
+    "图序列化": [
+      "Graph as Sequence"
+    ],
+    "线性代数": [
+      "线代"
+    ]
+  },
+  "data": [
+    {
+      "head": "线性代数",
+      "relation": "包含",
+      "tail": "行列式",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "线性代数",
+      "relation": "包含",
+      "tail": "矩阵",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "线性代数",
+      "relation": "包含",
+      "tail": "向量组",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "线性代数",
+      "relation": "包含",
+      "tail": "特征值",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "线性代数",
+      "relation": "包含",
+      "tail": "线性方程组",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "线性代数",
+      "relation": "包含",
+      "tail": "二次型",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "行列式",
+      "relation": "先修",
+      "tail": "矩阵",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "矩阵",
+      "relation": "先修",
+      "tail": "向量组",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "向量组",
+      "relation": "先修",
+      "tail": "特征值",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "矩阵",
+      "relation": "先修",
+      "tail": "线性方程组",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "线性方程组",
+      "relation": "先修",
+      "tail": "特征值",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "特征值",
+      "relation": "先修",
+      "tail": "二次型",
+      "source": "雏雁示例课程安排（自拟，仅供演示）"
+    },
+    {
+      "head": "知识图谱",
+      "relation": "用于",
+      "tail": "图提示",
+      "source": "Pan 等，Large Language Models and Knowledge Graphs，§4.4.2，PDF 第 17–18 页（中文整理）"
+    },
+    {
+      "head": "图提示",
+      "relation": "用于",
+      "tail": "幻觉核查",
+      "source": "Pan 等，Large Language Models and Knowledge Graphs，§4.4.2，PDF 第 17–18 页（中文整理）"
+    },
+    {
+      "head": "知识图谱",
+      "relation": "用于",
+      "tail": "检索增强生成",
+      "source": "Pan 等，Large Language Models and Knowledge Graphs，§4.4.3，PDF 第 18–19 页（中文整理）"
+    },
+    {
+      "head": "图序列化",
+      "relation": "提供输入",
+      "tail": "大语言模型",
+      "source": "Jin 等，Large Language Models on Graphs，§V-A1，PDF 第 7 页（中文整理）"
+    }
+  ]
+}
